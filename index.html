@@ -75,20 +75,37 @@
 
 <script>
 const HOME_PASSWORD = "swanappkp";
+const HOME_UNLOCK_KEY = "swanasoniHomeUnlocked";
+
+function showHomeContent() {
+  const lockScreen = document.getElementById("lockScreen");
+  if (lockScreen) lockScreen.style.display = "none";
+
+  // Start media when the browser allows it.
+  const music = document.getElementById("bgMusic");
+  if (music) {
+    music.volume = 0.6;
+    music.play().catch(() => {});
+  }
+
+  const video = document.getElementById("heroVideo");
+  if (video) video.play().catch(() => {});
+}
+
+// Keep the homepage unlocked while navigating between pages in this tab.
+try {
+  if (sessionStorage.getItem(HOME_UNLOCK_KEY) === "true") {
+    showHomeContent();
+  }
+} catch (error) {
+  // If session storage is unavailable, the password screen still works normally.
+}
 
 function unlock() {
   const input = document.getElementById("mainPass").value;
-  if(input === HOME_PASSWORD){
-    document.getElementById("lockScreen").style.display = "none";
-
-    // music starts
-    const music = document.getElementById("bgMusic");
-    music.volume = 0.6;
-    music.play().catch(()=>{});
-
-    // video plays
-    const video = document.getElementById("heroVideo");
-    video.play().catch(()=>{});
+  if (input === HOME_PASSWORD) {
+    try { sessionStorage.setItem(HOME_UNLOCK_KEY, "true"); } catch (error) {}
+    showHomeContent();
   } else {
     document.querySelector(".lock-title").innerText = "baby try again mwah";
   }
